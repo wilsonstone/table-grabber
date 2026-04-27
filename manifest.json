@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Table Grabber",
+  "version": "1.0",
+  "description": "一键复制网页中的表格数据，支持多个表格选择",
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
