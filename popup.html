@@ -43,6 +43,16 @@
   }
   .status.success { color: #059669; }
   .status.error { color: #dc2626; }
+  .search-box {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+    margin-bottom: 8px;
+  }
+  .search-box:focus { border-color: #4f46e5; }
   .table-list {
     margin: 12px 0;
     max-height: 240px;
@@ -59,6 +69,8 @@
     color: #374151;
   }
   .table-item:hover { background: #f3f4f6; }
+  .table-item.dimmed { opacity: 0.3; }
+  .table-item.highlighted { background: #eef2ff; outline: 2px solid #4f46e5; }
   .table-item input[type="radio"] { accent-color: #4f46e5; }
   .table-meta { color: #9ca3af; font-size: 12px; }
   .divider {
@@ -75,6 +87,7 @@
 </head>
 <body>
   <h1>Table Grabber</h1>
+  <input type="text" id="searchBox" class="search-box" placeholder="输入行数定位表格..." style="display:none">
   <div id="tableList" class="table-list"></div>
   <div class="divider" id="divider" style="display:none"></div>
   <button class="btn btn-primary" id="copyBtn" disabled>复制表格</button>

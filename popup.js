@@ -2,8 +2,10 @@ const copyBtn = document.getElementById('copyBtn');
 const status = document.getElementById('status');
 const tableList = document.getElementById('tableList');
 const divider = document.getElementById('divider');
+const searchBox = document.getElementById('searchBox');
 
-let selectedIndices = new Set([0]);
+let selectedIndices = new Set();
+let detectedTables = [];
 
 async function getTabId() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -64,17 +66,18 @@ function renderTableList(tables) {
     return;
   }
   if (tables.length === 1) {
-    selectedIndices = new Set([0]);
-    copyBtn.disabled = false;
+    selectedIndices = new Set();
     status.textContent = `检测到 1 个表格 (${tables[0].rows} 行 × ${tables[0].cols} 列)`;
     status.className = 'status';
     return;
   }
+  detectedTables = tables;
+  searchBox.style.display = 'block';
   divider.style.display = 'block';
-  selectedIndices = new Set([0]);
+  selectedIndices = new Set();
   tableList.innerHTML = tables.map((t, i) => `
-    <label class="table-item">
-      <input type="checkbox" name="table" value="${i}" ${i === 0 ? 'checked' : ''}>
+    <label class="table-item" data-rows="${t.rows}">
+      <input type="checkbox" name="table" value="${i}">
       <div>
         <div>表格 ${i + 1} <span class="table-meta">(${t.rows} 行 × ${t.cols} 列)</span></div>
         <div class="table-meta">${t.preview}...</div>
@@ -92,6 +95,7 @@ function renderTableList(tables) {
       } else {
         selectedIndices.delete(parseInt(e.target.value));
       }
+      copyBtn.disabled = selectedIndices.size === 0;
     });
   });
 }
@@ -126,6 +130,34 @@ copyBtn.addEventListener('click', async () => {
     status.className = 'status error';
   }
   copyBtn.disabled = false;
+});
+
+searchBox.addEventListener('input', () => {
+  const val = searchBox.value.trim();
+  const items = tableList.querySelectorAll('.table-item');
+  if (!val) {
+    items.forEach(el => {
+      el.classList.remove('dimmed', 'highlighted');
+    });
+    return;
+  }
+  const rowNum = parseInt(val, 10);
+  if (isNaN(rowNum)) return;
+
+  let firstMatch = null;
+  items.forEach(el => {
+    if (parseInt(el.dataset.rows, 10) === rowNum) {
+      el.classList.remove('dimmed');
+      el.classList.add('highlighted');
+      if (!firstMatch) firstMatch = el;
+    } else {
+      el.classList.remove('highlighted');
+      el.classList.add('dimmed');
+    }
+  });
+  if (firstMatch) {
+    firstMatch.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
 });
 
 detectTables().then(tables => {
